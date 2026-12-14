@@ -1,6 +1,6 @@
 // app/[slug]/page.tsx
 import { Metadata } from "next";
-import { notFound } from "next/navigation";
+import { notFound, permanentRedirect } from "next/navigation";
 import { FanLinkClient } from "@/components/fanlink/FanlinkClient";
 import { ReleaseAndTracksResponse } from "@/types/fanlink";
 
@@ -263,6 +263,13 @@ export default async function FanlinkPage({ params }: { params: PageParams }) {
   const data = await fetchRelease(slug);
 
   if (!data) notFound();
+
+  // An old link (for example one made before accents were handled) opens the
+  // same release; send it to the current address so there is one clean URL.
+  const currentSlug = data.data.release.slug;
+  if (currentSlug && currentSlug !== decodeURIComponent(slug)) {
+    permanentRedirect(`/${currentSlug}`);
+  }
 
   const { release, tracks } = data.data;
   // const artistEntity = getArtistEntity(data.data);
