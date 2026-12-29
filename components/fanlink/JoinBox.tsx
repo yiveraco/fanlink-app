@@ -105,7 +105,7 @@ export function JoinBox({ artistId, artistName, releaseSlug }: Props) {
           {followed.channels
             .map((c) => (c === "email" ? "email" : "WhatsApp"))
             .join(" and ")}{" "}
-          24 hours before new music drops and again on release day.
+          when new music is on the way and when it drops.
         </p>
       </section>
     );
