@@ -101,8 +101,11 @@ export function JoinBox({ artistId, artistName, releaseSlug }: Props) {
           You&apos;re following {artistName}
         </h3>
         <p className="text-white/60 text-sm mt-1">
-          We&apos;ll let you know by {followed.channels.join(" and ")} 24 hours
-          before new music drops and again on release day.
+          We&apos;ll let you know by{" "}
+          {followed.channels
+            .map((c) => (c === "email" ? "email" : "WhatsApp"))
+            .join(" and ")}{" "}
+          24 hours before new music drops and again on release day.
         </p>
       </section>
     );
