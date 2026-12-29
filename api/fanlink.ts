@@ -1,4 +1,5 @@
 // api/fanlink.ts
+import axios from "axios";
 import apiClient from "@/lib/apiClient";
 import { ReleaseAndTracksResponse } from "@/types/fanlink";
 
@@ -48,13 +49,13 @@ export async function joinArtist(input: {
   phone?: string;
   consent: boolean;
 }): Promise<JoinResult> {
-  const response = await apiClient.post(`/fan/public/subscriptions`, input);
+  const response = await axios.post(`/api/fan/subscriptions`, input);
   return (response.data?.data ?? response.data) as JoinResult;
 }
 
 export async function unsubscribeByToken(token: string) {
-  const response = await apiClient.post(
-    `/fan/public/subscriptions/unsubscribe/${encodeURIComponent(token)}`,
+  const response = await axios.post(
+    `/api/fan/unsubscribe/${encodeURIComponent(token)}`,
   );
   return response.data;
 }
