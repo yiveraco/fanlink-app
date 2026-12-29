@@ -35,8 +35,6 @@ export interface JoinResult {
   artist: { id: string; name: string };
   channels: ("email" | "whatsapp")[];
   alreadySubscribed: boolean;
-  accountExists: boolean;
-  claimToken: string | null;
 }
 
 /**
