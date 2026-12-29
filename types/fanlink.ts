@@ -136,6 +136,12 @@ export interface Release {
   bandcampUrl: string | null;
   jaxstaUrl: string | null;
   junoUrl: string | null;
+  shazamUrl?: string | null;
+  qobuzUrl?: string | null;
+  kkboxUrl?: string | null;
+  jooxUrl?: string | null;
+  floUrl?: string | null;
+  iheartradioUrl?: string | null;
 }
 
 export interface ReleaseAndTracksData {

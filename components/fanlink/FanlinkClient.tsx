@@ -11,6 +11,7 @@ import { Footer } from "./Footer";
 import { ShareButton } from "./ShareButton";
 import { ShareModal } from "./ShareModal";
 import { NotLiveYet } from "./NotLiveYet";
+import { JoinBox } from "./JoinBox";
 
 const STREAMING_PLATFORMS: {
   field: keyof Release;
@@ -88,7 +89,43 @@ const STREAMING_PLATFORMS: {
     field: "pandoraUrl",
     name: "Pandora",
     subtitle: "Listen on Pandora",
-    icon: "/pandora.png",
+    icon: "/pandora.svg",
+  },
+  {
+    field: "shazamUrl",
+    name: "Shazam",
+    subtitle: "Discover on Shazam",
+    icon: "/shazam.svg",
+  },
+  {
+    field: "qobuzUrl",
+    name: "Qobuz",
+    subtitle: "Stream on Qobuz",
+    icon: "/qobuz.svg",
+  },
+  {
+    field: "kkboxUrl",
+    name: "KKBOX",
+    subtitle: "Listen on KKBOX",
+    icon: "/kkbox.svg",
+  },
+  {
+    field: "jooxUrl",
+    name: "JOOX",
+    subtitle: "Listen on JOOX",
+    icon: "/joox.svg",
+  },
+  {
+    field: "floUrl",
+    name: "FLO",
+    subtitle: "Listen on FLO",
+    icon: "/flo.svg",
+  },
+  {
+    field: "iheartradioUrl",
+    name: "iHeartRadio",
+    subtitle: "Listen on iHeartRadio",
+    icon: "/iheartradio.svg",
   },
   {
     field: "soundcloudUrl",
@@ -168,10 +205,25 @@ function getArtistProfile(tracks: Track[]): ArtistProfile | null {
   return null;
 }
 
+// Shazam pages are keyed by the Apple album id, so we can build the link
+// for releases that have an Apple Music link but no stored Shazam link.
+function shazamFromApple(apple?: string | null): string | null {
+  const m = apple?.match(/\/album\/(?:[^/?#]+\/)?(\d{6,})/);
+  return m ? `https://www.shazam.com/album/${m[1]}` : null;
+}
+
+function resolveUrl(release: Release, field: keyof Release) {
+  const url = release[field];
+  if (field === "shazamUrl" && !(typeof url === "string" && url.trim())) {
+    return shazamFromApple(release.appleMusicUrl);
+  }
+  return url;
+}
+
 function buildStreamingServices(release: Release): StreamingService[] {
   const services: StreamingService[] = [];
   for (const platform of STREAMING_PLATFORMS) {
-    const url = release[platform.field];
+    const url = resolveUrl(release, platform.field);
     if (typeof url === "string" && url.trim()) {
       services.push({
         name: platform.name,
@@ -239,6 +291,7 @@ export function FanLinkClient({ release, tracks }: FanLinkClientProps) {
   const socialLinks = buildSocialLinks(profile);
   const [shareOpen, setShareOpen] = useState(false);
   const slug = release.slug ?? release.id;
+  const artistId = profile?.id ?? release.artists[0]?.artistId ?? null;
 
   return (
     <div className="relative w-full min-h-screen overflow-x-hidden bg-[#0a0a0a]">
@@ -290,6 +343,14 @@ export function FanLinkClient({ release, tracks }: FanLinkClientProps) {
             releaseTitle={release.releaseTitle}
             releaseDate={release.releaseDate}
             status={release.status}
+          />
+        )}
+
+        {artistId && (
+          <JoinBox
+            artistId={artistId}
+            artistName={artistName}
+            releaseSlug={release.slug ?? undefined}
           />
         )}
 

@@ -30,3 +30,33 @@ export async function getReleaseBySlug(
   );
   return response.data;
 }
+
+export interface JoinResult {
+  artist: { id: string; name: string };
+  channels: ("email" | "whatsapp")[];
+  alreadySubscribed: boolean;
+  accountExists: boolean;
+  claimToken: string | null;
+}
+
+/**
+ * Join an artist's release alerts by email and/or WhatsApp.
+ * Endpoint: POST /fan/public/subscriptions
+ */
+export async function joinArtist(input: {
+  releaseSlug?: string;
+  artistId?: string;
+  email?: string;
+  phone?: string;
+  consent: boolean;
+}): Promise<JoinResult> {
+  const response = await apiClient.post(`/fan/public/subscriptions`, input);
+  return (response.data?.data ?? response.data) as JoinResult;
+}
+
+export async function unsubscribeByToken(token: string) {
+  const response = await apiClient.post(
+    `/fan/public/subscriptions/unsubscribe/${encodeURIComponent(token)}`,
+  );
+  return response.data;
+}
